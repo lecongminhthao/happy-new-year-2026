@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lì Xì Năm Mới</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins', sans-serif;
+}
+
+body{
+min-height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#ff0000,#ff7b00,#ffd700);
+overflow:hidden;
+}
+
+/* ===== LOGIN ===== */
+
+.login-box{
+width:90%;
+max-width:350px;
+padding:30px 25px;
+background:white;
+border-radius:18px;
+text-align:center;
+box-shadow:0 15px 40px rgba(0,0,0,0.35);
+z-index:10;
+}
+
+.login-box h2{
+color:#d40000;
+margin-bottom:20px;
+}
+
+input{
+width:100%;
+padding:13px;
+margin-bottom:15px;
+border-radius:10px;
+border:1px solid #ddd;
+}
+
+button{
+width:100%;
+padding:13px;
+border:none;
+border-radius:10px;
+background:linear-gradient(45deg,#ff0000,#ffd700);
+color:white;
+font-weight:bold;
+cursor:pointer;
+}
+
+/* ===== GAME ===== */
+
+.game{
+display:none;
+width:100%;
+height:100vh;
+overflow:hidden;
+text-align:center;
+color:gold;
+background:radial-gradient(circle,#8E0E00,#1F1C18);
+}
+
+.container{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:20px;
+padding:40px;
+}
+
+/* ===== BAO ===== */
+
+.lixi{
+width:120px;
+height:160px;
+perspective:800px;
+cursor:pointer;
+}
+
+.lixi-inner{
+width:100%;
+height:100%;
+position:relative;
+transition:1s;
+transform-style:preserve-3d;
+}
+
+.lixi.open .lixi-inner{
+transform:rotateY(180deg);
+}
+
+.lixi-front,
+.lixi-back{
+position:absolute;
+width:100%;
+height:100%;
+backface-visibility:hidden;
+border-radius:15px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-size:45px;
+}
+
+.lixi-front{
+background:linear-gradient(145deg,#ff0033,#c1121f);
+border:2px solid gold;
+}
+
+.lixi-back{
+background:#444;
+transform:rotateY(180deg);
+}
+
+/* ===== MODAL ===== */
+
+.modal{
+position:fixed;
+inset:0;
+background:rgba(0,0,0,0.85);
+display:none;
+align-items:center;
+justify-content:center;
+z-index:20;
+}
+
+.box{
+background:white;
+padding:20px;
+border-radius:20px;
+width:320px;
+max-height:90vh;
+display:flex;
+flex-direction:column;
+}
+
+.img-scroll{
+margin-top:10px;
+max-height:60vh;
+overflow-y:auto;
+}
+
+.img-scroll img{
+width:100%;
+}
+
+/* ===== TIỀN RƠI ===== */
+
+.money{
+position:fixed;
+width:90px;
+animation:fall linear forwards;
+z-index:5;
+pointer-events:none;
+}
+
+@keyframes fall{
+from{transform:translateY(-120px) rotate(0)}
+to{transform:translateY(110vh) rotate(360deg)}
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div class="login-box" id="loginBox">
+<h2>🧧 Đăng nhập nhận lì xì</h2>
+
+<input type="text" id="user" placeholder="Tài khoản">
+<input type="password" id="pass" placeholder="Mật khẩu">
+
+<button onclick="login()">Nhận Lì Xì</button>
+</div>
+
+<!-- GAME -->
+<div class="game" id="gameScreen">
+
+<h1>🧧 Bốc Lì Xì May Mắn 🧧</h1>
+<div class="container" id="game"></div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal" id="modal">
+<div class="box">
+
+<h2 id="resultText"></h2>
+
+<div class="img-scroll">
+<img id="rewardImg">
+</div>
+
+<button onclick="closeModal()">OK</button>
+
+</div>
+</div>
+
+<script>
+
+/* ===== LOGIN ===== */
+
+function login(){
+
+let u=document.getElementById("user").value;
+let p=document.getElementById("pass").value;
+
+if(u==="lecongminhthao" && p==="thao123"){
+
+document.getElementById("loginBox").style.display="none";
+document.getElementById("gameScreen").style.display="block";
+
+initGame();
+startMoney();
+
+}else{
+alert("Sai tài khoản hoặc mật khẩu 😆");
+}
+
+}
+
+/* ===== TIỀN RƠI ===== */
+
+function startMoney(){
+setInterval(()=>{
+let img=document.createElement("img");
+
+img.src="https://tse3.mm.bing.net/th/id/OIP.K3EARVx3F3AqVIz65qHsSAAAAA?pid=ImgDetMain";
+img.className="money";
+
+img.style.left=Math.random()*100+"vw";
+img.style.animationDuration=(Math.random()*5+5)+"s";
+
+document.body.appendChild(img);
+setTimeout(()=>img.remove(),9000);
+
+},600);
+}
+
+/* ===== GAME ===== */
+
+let draws=0;
+
+function initGame(){
+
+const game=document.getElementById("game");
+
+for(let i=0;i<8;i++){
+
+setTimeout(()=>{
+
+let box=document.createElement("div");
+box.className="lixi";
+
+box.innerHTML=`
+<div class="lixi-inner">
+<div class="lixi-front">🧧</div>
+<div class="lixi-back">
+<img src="https://scontent.fhph1-1.fna.fbcdn.net/v/t39.30808-6/633140995_1469286457873946_7713512478985226075_n.jpg?_nc_cat=104&ccb=1-7&_nc_sid=127cfc&_nc_ohc=KK9HuzLWNkoQ7kNvwEfXBoD&_nc_oc=AdkbQDPay6h4L138-7oFP7C9xd5YWX0AnJS0V9AFMLUyEftwzsnxytYbR3DaYGR5Vybe5Nz7oJhUNOZe_TPzOU2O&_nc_zt=23&_nc_ht=scontent.fhph1-1.fna&_nc_gid=dMi_NyUYo51-Dk32WZcEPA&oh=00_AfshHKKjS5N1j-X3-FRpGDSioVXcvJkRCpPB4qJ_EM6g3w&oe=699528B1" width="100%" height="100%" alt="">
+</div>
+</div>
+`;
+
+box.onclick=()=>openBox(box);
+game.appendChild(box);
+
+},i*500);
+
+}
+
+}
+
+/* ===== MỞ BAO ===== */
+
+function openBox(el){
+
+if(draws>=3){
+alert("Bạn đã hết lượt bốc!");
+return;
+}
+
+if(el.classList.contains("open")) return;
+
+draws++;
+el.classList.add("open");
+
+let rewardText="";
+let rewardImg="";
+
+if(draws<3){
+
+rewardText="😆 Chúc bạn may mắn lần sau";
+
+}else{
+
+if(Math.random()<0.5){
+rewardText="🎉 Trúng 50.000 VNĐ";
+rewardImg="https://www.anhnghethuatdulich.com/wp-content/uploads/2025/09/anh-tien-50k.jpg";
+}else{
+rewardText="🎉 Trúng 100.000 VNĐ";
+rewardImg="https://i0.wp.com/www.phuquocjapan.com/wp-content/uploads/2023/03/010-6.jpg";
+}
+
+}
+
+setTimeout(()=>{
+
+document.getElementById("modal").style.display="flex";
+document.getElementById("resultText").innerText=rewardText;
+document.getElementById("rewardImg").src=rewardImg;
+
+},800);
+}
+
+/* ===== ĐÓNG MODAL ===== */
+
+function closeModal(){
+document.getElementById("modal").style.display="none";
+}
+
+</script>
+
+</body>
+</html>
